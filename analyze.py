@@ -1,12 +1,18 @@
-from google import genai
+import google.generativeai as genai
 from PIL import Image
 import io
 import os
 
-gemini_api_key = 'HARDCODED_GEMINI_API_KEY_HERE'
-gemini_client = genai.Client(api_key=gemini_api_key)
+api_key = os.environ.get("GEMINI_API_KEY")
+genai.configure(api_key=api_key)
+
 
 def get_llm_response(image_data: bytes) -> str:
     image = Image.open(io.BytesIO(image_data))
-    # implement the call to the Gemini API here
-    # docs: https://ai.google.dev/gemini-api/docs/text-generation
+    image = image.convert("RGB")
+    model = genai.GenerativeModel("models/gemini-2.5-pro")
+    response = model.generate_content([
+        "Analyze this image and provide a detailed description.",
+        image
+    ])
+    return response.text
